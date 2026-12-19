@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import React, { useEffect, useState } from "react";
+import { EmptyState } from "@/components/ui/empty-state";
 import {
   getAccountLinks,
   linkAccount,
@@ -1613,12 +1614,11 @@ export default function SettingsPage() {
                       </span>
                     </div>
                   ) : exportRequests.length === 0 ? (
-                    <div className="text-center py-8 border border-dashed border-gray-200 rounded-xl bg-white">
-                      <FileDown className="w-8 h-8 text-gray-300 mx-auto mb-2" />
-                      <p className="text-sm text-gray-500">
-                        No export requests yet.
-                      </p>
-                    </div>
+                    <EmptyState
+                      className="py-8"
+                      icon={<FileDown />}
+                      title="No export requests yet."
+                    />
                   ) : (
                     <div className="space-y-2">
                       {exportRequests.map((req) => (

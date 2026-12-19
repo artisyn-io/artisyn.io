@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useJobs } from "@/lib/hooks";
 import { SkeletonList } from "@/components/ui/skeleton-list";
+import { EmptyState } from "@/components/ui/empty-state";
 
 interface CompletedJob {
   id: string;
@@ -46,7 +47,13 @@ const CompletedJobsList = () => {
   }
 
   if (jobs.length === 0) {
-    return <div className="py-20 text-center text-sm text-gray-500">No completed jobs yet.</div>;
+    return (
+      <EmptyState
+        className="mt-8 py-20"
+        title="No completed jobs yet."
+        description="Jobs you finish will appear here."
+      />
+    );
   }
 
   return (

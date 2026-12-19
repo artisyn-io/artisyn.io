@@ -4,6 +4,7 @@ import Image from "next/image";
 import bgImg from "../(assets)/bg.png";
 import { useApplications } from "@/lib/hooks";
 import { SkeletonList } from "@/components/ui/skeleton-list";
+import { EmptyState } from "@/components/ui/empty-state";
 
 interface Application {
   id: string;
@@ -48,7 +49,13 @@ const AppliedJobsList = () => {
   }
 
   if (applications.length === 0) {
-    return <div className="py-20 text-center text-sm text-gray-500">No applied jobs yet.</div>;
+    return (
+      <EmptyState
+        className="mt-8 py-20"
+        title="No applied jobs yet."
+        description="Jobs you apply for will appear here."
+      />
+    );
   }
 
   return (

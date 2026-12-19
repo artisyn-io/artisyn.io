@@ -26,6 +26,8 @@ export interface CuratorVerificationRecord {
   specialization?: string;
   /** Reviewer feedback, present when `status` is `"rejected"`. */
   rejectionReasons?: string[];
+  /** Optional admin notes recorded when the submission was reviewed. */
+  reviewNotes?: string;
 }
 
 export interface CuratorVerificationStatusResponse {
@@ -84,20 +86,58 @@ export async function readCuratorVerificationSubmissions(): Promise<
   }
 }
 
-/** Appends a submission to the cookie-backed store and returns the record. */
-export async function appendCuratorVerificationSubmission(
-  submission: CuratorVerificationRecord
-): Promise<CuratorVerificationRecord> {
-  const existing = await readCuratorVerificationSubmissions();
-  const next = [...existing, submission];
-
+async function writeCuratorVerificationSubmissions(
+  submissions: CuratorVerificationRecord[],
+): Promise<void> {
   const cookieStore = await cookies();
-  cookieStore.set(CURATOR_VERIFICATION_COOKIE, JSON.stringify(next), {
+  cookieStore.set(CURATOR_VERIFICATION_COOKIE, JSON.stringify(submissions), {
     path: "/",
     maxAge: 60 * 60 * 24 * 365, // 1 year
     httpOnly: false, // Readable by the client so the status page can refresh.
     sameSite: "lax",
   });
+}
 
+/** Appends a submission to the cookie-backed store and returns the record. */
+export async function appendCuratorVerificationSubmission(
+  submission: CuratorVerificationRecord,
+): Promise<CuratorVerificationRecord> {
+  const existing = await readCuratorVerificationSubmissions();
+  await writeCuratorVerificationSubmissions([...existing, submission]);
   return submission;
+}
+
+/**
+ * Approves or rejects a submission. Returns the updated record, or `null` when
+ * no submission with the given id exists.
+ */
+export async function reviewCuratorVerificationSubmission(
+  id: string,
+  decision: "approved" | "rejected",
+  notes?: string,
+): Promise<CuratorVerificationRecord | null> {
+  const existing = await readCuratorVerificationSubmissions();
+  const target = existing.find((s) => s.id === id);
+  if (!target) {
+    return null;
+  }
+
+  const trimmed = notes?.trim() || undefined;
+  const updated: CuratorVerificationRecord = {
+    ...target,
+    status: decision,
+    reviewedAt: new Date().toISOString(),
+    reviewNotes: trimmed,
+    rejectionReasons:
+      decision === "rejected" && trimmed
+        ? [trimmed]
+        : decision === "rejected"
+          ? target.rejectionReasons
+          : undefined,
+  };
+
+  await writeCuratorVerificationSubmissions(
+    existing.map((s) => (s.id === id ? updated : s)),
+  );
+  return updated;
 }

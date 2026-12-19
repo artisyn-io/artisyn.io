@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { Star, Flag } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { cn } from "@/lib/utils";
 import { ReviewReportModal } from "./review-report-modal";
 import { ReviewResponseComposer } from "./review-response-composer";
@@ -177,9 +178,11 @@ export function ReviewList({
 
 	if (items.length === 0) {
 		return (
-			<section className={cn("rounded-lg border border-slate-200 bg-white p-6", className)}>
-				<p className="text-sm text-slate-600">{emptyMessage}</p>
-			</section>
+			<EmptyState
+				className={className}
+				icon={<Star />}
+				title={emptyMessage}
+			/>
 		);
 	}
 
